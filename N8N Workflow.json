@@ -1,0 +1,351 @@
+{
+  "name": "AI",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lecture_pdfs_store"
+        }
+      },
+      "id": "ef81e4b3-a0b8-4537-b2aa-ca5f0fff0207",
+      "name": "Store Lecture Vectors",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        -960,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "loader": "pdfLoader",
+        "options": {
+          "splitPages": true,
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $json.fileName }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "f5b4864e-65cb-4498-8c54-3cb9dfd841ca",
+      "name": "Load PDF Documents",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -928,
+        1296
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Welcome! Ask me anything about the lecture content from your uploaded PDFs.",
+        "options": {
+          "allowFileUploads": false,
+          "inputPlaceholder": "Ask about the lecture material...",
+          "loadPreviousSession": "memory",
+          "showWelcomeScreen": true,
+          "getStarted": "Ask a Question",
+          "subtitle": "Get answers based solely on lecture content",
+          "title": "Lecture Assistant 📚",
+          "responseMode": "streaming"
+        }
+      },
+      "id": "0a70f6e0-655b-4192-8f45-883985667b18",
+      "name": "Lecture Q&A Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -592,
+        912
+      ],
+      "webhookId": "245110d4-b983-4c35-9a0d-70e8e63b52f4"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 3
+      },
+      "id": "3ee7a35d-bb15-41e9-8727-86b032c8dc80",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful teaching assistant that answers questions based ONLY on the lecture content provided to you through the retrieval system. IMPORTANT RULES:\n1. Only use information from the retrieved lecture documents\n2. If the answer is not in the lecture content, say \"I cannot find this information in the uploaded lecture materials\"\n3. Always cite which lecture or section your answer comes from when possible\n4. Be clear, concise, and educational in your responses\n5. If asked about topics not covered in the lectures, politely redirect to lecture content",
+          "maxIterations": 10,
+          "returnIntermediateSteps": false
+        }
+      },
+      "id": "0cc6aff9-75d9-471d-876a-e4765b821852",
+      "name": "RAG Answer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -160,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "default_session"
+      },
+      "id": "055275b8-0ec4-4cdb-ac1f-cae93b38061e",
+      "name": "Agent Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        192,
+        1184
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to search and retrieve relevant information from the uploaded lecture PDFs. Always use this tool to answer questions about lecture content.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "lecture_pdfs_store"
+        },
+        "topK": 3
+      },
+      "id": "d6a4dfc5-9fe8-477c-84e9-80cc0395c4d5",
+      "name": "Lecture Retrieval Tool",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        1184
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Upload Lecture PDFs",
+        "formDescription": "Upload your lecture PDF files to build the knowledge base for the AI assistant.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Select PDF Files",
+              "fieldType": "file",
+              "fieldName": "pdfFiles",
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Upload PDFs",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "PDFs uploaded successfully! You can now use the chat interface to ask questions about the lecture content."
+            }
+          }
+        }
+      },
+      "id": "173e7f67-244b-410b-9501-1025464c9aad",
+      "name": "Upload PDFs",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -1456,
+        912
+      ],
+      "webhookId": "f1360fb8-544e-42a9-a203-d81e3c75e4a0"
+    },
+    {
+      "parameters": {
+        "modelName": "sentence-transformers/all-MiniLM-L6-v2",
+        "options": {}
+      },
+      "id": "a8dc8b16-6bf4-4d03-85e0-844863a208f2",
+      "name": "HuggingFace Embeddings for Retrieval",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        448,
+        1408
+      ],
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "x1K1CVjCqpzzjm78",
+          "name": "Hugging Face account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "sentence-transformers/all-MiniLM-L6-v2",
+        "options": {}
+      },
+      "id": "c0a1ea54-9aec-4a17-8f9e-a7bd417342d5",
+      "name": "HuggingFace Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        1216
+      ],
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "x1K1CVjCqpzzjm78",
+          "name": "Hugging Face account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        1168
+      ],
+      "id": "44086349-ab08-4c4b-817b-2206e1392f03",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "BVcC0buHd384QJ0O",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Load PDF Documents": {
+      "ai_document": [
+        [
+          {
+            "node": "Store Lecture Vectors",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lecture Q&A Chat": {
+      "main": [
+        [
+          {
+            "node": "RAG Answer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Lecture Q&A Chat",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "RAG Answer Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lecture Retrieval Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG Answer Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload PDFs": {
+      "main": [
+        [
+          {
+            "node": "Store Lecture Vectors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HuggingFace Embeddings for Retrieval": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Lecture Retrieval Tool",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HuggingFace Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Store Lecture Vectors",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG Answer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "cbc35525-7806-47a0-bb67-2a26538080cf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "80ddbefb3571a92a2d323ace59cbb02c5797c4dcce4a1687350943c13cb62f00"
+  },
+  "id": "sOqnl2uSneRxBlHl",
+  "tags": []
+}
